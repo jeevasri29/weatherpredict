@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Weather App</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body id="weather-body">
+    <div class="container">
+      <h1>🌦 Weather Forecast App</h1>
+
+      <form method="POST">
+        <input type="text" name="city" placeholder="Enter City Name" />
+
+        <button type="submit">Search</button>
+      </form>
+
+      <button onclick="getLocation()">Use Current Location</button>
+
+      {% if weather %}
+      <input
+        type="hidden"
+        id="weather-condition"
+        value="{{ weather.description }}"
+      />
+
+      <div class="weather-card">
+        <h2>{{ weather.city }}</h2>
+
+        <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" />
+
+        <p>🌡 Temperature: {{ weather.temp }} °C</p>
+
+        <p>💧 Humidity: {{ weather.humidity }}%</p>
+
+        <p>💨 Wind Speed: {{ weather.wind }}</p>
+
+        <p>☁ {{ weather.description }}</p>
+      </div>
+
+      {% endif %}
+    </div>
+
+    <script>
+      function getLocation() {
+        navigator.geolocation.getCurrentPosition((position) => {
+          let lat = position.coords.latitude;
+          let lon = position.coords.longitude;
+
+          window.location.href = `/location?lat=${lat}&lon=${lon}`;
+        });
+      }
+    </script>
+    <script>
+      const conditionElement = document.getElementById("weather-condition");
+
+      if (conditionElement) {
+        const condition = conditionElement.value.toLowerCase();
+
+        const body = document.getElementById("weather-body");
+
+        if (condition.includes("rain")) {
+          body.style.background = "linear-gradient(to right, #4e54c8, #8f94fb)";
+        } else if (condition.includes("clear")) {
+          body.style.background = "linear-gradient(to right, #f7971e, #ffd200)";
+        } else if (condition.includes("cloud")) {
+          body.style.background = "linear-gradient(to right, #757f9a, #d7dde8)";
+        } else if (condition.includes("snow")) {
+          body.style.background = "linear-gradient(to right, #83a4d4, #b6fbff)";
+        } else {
+          body.style.background = "linear-gradient(to right, #74ebd5, #ACB6E5)";
+        }
+      }
+    </script>
+  </body>
+</html>
